@@ -33,6 +33,8 @@ export const UI_ICON = {
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   shuffle: svg('<path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3M3 17h4c1.5 0 2.7-1.3 3.7-3M14 7h7M18 4l3 3-3 3"/>'),
   replay: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>'),
+  door: svg('<path d="M14 4H6v16h8"/><path d="M14 4l5 1.5v13L14 20z" fill="currentColor" fill-opacity=".15"/><path d="M10 12h-6M6.5 9.5 4 12l2.5 2.5"/>'),
+  journal: svg('<path d="M6 3.5h11a1 1 0 0 1 1 1v15a1 1 0 0 1-1 1H6z"/><path d="M6 3.5v17M9 8h6M9 11.5h6M9 15h4"/>'),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 };
 

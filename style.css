@@ -1011,3 +1011,26 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
 .unveil { fill: none; stroke-width: 3.5; opacity: 0; pointer-events: none; }
 .unveil.u-turned { stroke: #b07cff; filter: drop-shadow(0 0 5px #b07cff); }
 .unveil.u-seen { stroke: #f2d36b; filter: drop-shadow(0 0 5px #f2d36b); }
+
+/* leave vs surrender: two different-looking confirmations, the safe choice first */
+.tools-gap { width: 1px; height: 22px; background: rgba(201,162,78,.25); margin: 0 4px; }
+.surrender-btn:hover { color: #ee8c82; border-color: rgba(224,103,92,.5); background: rgba(207,66,52,.12); }
+.confirm { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding: 14px 8px 6px; }
+.confirm > .ico { width: 44px; height: 44px; }
+.confirm.leave > .ico { color: var(--text-dim); }
+.confirm.give-up > .ico { color: #ee8c82; }
+.confirm.give-up h2 { color: #ee8c82; }
+.confirm-btns { display: flex; gap: 10px; margin-top: 8px; }
+.modal-card:has(.confirm) { max-width: 420px; }
+
+/* Karla's journal */
+.db-actions .btn .ico { width: 16px; height: 16px; vertical-align: -3px; margin-right: 4px; }
+.modal-card:has(.journal) { max-width: 640px; }
+.journal { display: flex; flex-direction: column; gap: 6px; }
+.journal h2 { color: #ee8c82; margin: 0 0 8px; }
+.jr-entries { display: flex; flex-direction: column; gap: 10px; }
+.jr-entry { display: grid; grid-template-columns: 74px 1fr; gap: 14px; background: var(--paper); color: var(--paper-ink); padding: 12px 14px; border-radius: 2px; }
+.jr-entry p { margin: 0; color: var(--paper-ink) !important; font-family: var(--type); font-size: 14px; line-height: 1.5; }
+.jr-week { font-family: var(--serif); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: #8a2f25; padding-top: 3px; }
+.jr-entry.bot { opacity: .45; }
+@media (max-width: 520px) { .jr-entry { grid-template-columns: 1fr; gap: 4px; } }

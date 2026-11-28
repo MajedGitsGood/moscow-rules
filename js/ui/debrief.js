@@ -193,6 +193,18 @@ export function debriefHTML(game, story, { mood = 'even', reveal = false } = {})
     ${battleground(game, story)}
     ${rosters(game)}
     ${story?.via === 'rules' ? '<p class="db-note">Rules-engine analysis. <button class="link" data-act="reanalyze">Ask the analyst</button></p>' : ''}
-    <div class="db-actions"><button class="btn" data-act="casefile">Save case file</button><button class="btn gold" data-act="again">Another operation</button></div>
+    <div class="db-actions">${game.journal?.karla?.some((j) => !/^\(/.test(j.text)) ? `<button class="btn" data-act="journal">${UI_ICON.journal} Karla's journal</button>` : ''}<button class="btn" data-act="casefile">Save case file</button><button class="btn gold" data-act="again">Another operation</button></div>
   </div>`;
+}
+
+// Karla's private journal, read after the game: one entry a week (the first written at placement).
+// Weeks the offline bot played are shown faintly, so the gaps make sense.
+export function journalHTML(game) {
+  const list = game.journal?.karla || [];
+  const entries = list.map((j, i) => {
+    const placement = i === 0 && list[1]?.week === j.week;
+    const bot = /^\(/.test(j.text);
+    return `<article class="jr-entry ${bot ? 'bot' : ''}"><div class="jr-week">${placement ? 'Before' : `Week ${j.week}`}</div><p>${bot ? 'The offline bot played this week.' : esc(j.text)}</p></article>`;
+  }).join('');
+  return `<div class="journal"><div class="eyebrow">Moscow Centre · private</div><h2>Karla's journal</h2><div class="jr-entries">${entries}</div></div>`;
 }

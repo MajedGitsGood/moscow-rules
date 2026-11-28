@@ -15,7 +15,7 @@ import { playMorning } from './ui/replay.js';
 import { portrait, SPYMASTER } from './ui/portraits.js';
 import { ROLE_ICON, ORDER_ICON, UI_ICON, LANDMARK_ICON } from './ui/icons.js';
 import { manualHTML, showManualPage, stepManual } from './ui/manual.js';
-import { debriefHTML } from './ui/debrief.js';
+import { debriefHTML, journalHTML } from './ui/debrief.js';
 import { analyze } from './analysis.js';
 import { lexHTML, lex, lexMode, setLexMode, gameName, label, crest } from './lexicon.js';
 
@@ -305,8 +305,9 @@ function hudTop(v, setup) {
     <div class="plate tools">
       ${setup ? '' : `<button class="icon-btn ${app.traffic ? 'on' : ''}" data-act="traffic" title="Traffic">${UI_ICON.traffic}</button>`}
       <button class="icon-btn" data-act="manual" title="Field Manual">${UI_ICON.book}</button>
-      ${isHuman(side) && !setup ? `<button class="icon-btn" data-act="surrender" title="Surrender">${UI_ICON.flag}</button>` : ''}
-      <button class="icon-btn" data-act="quit" title="New game">${UI_ICON.menu}</button>
+      <span class="tools-gap"></span>
+      ${isHuman(side) && !setup ? `<button class="icon-btn surrender-btn" data-act="surrender" title="Surrender (the other side wins)">${UI_ICON.flag}</button>` : ''}
+      <button class="icon-btn" data-act="quit" title="Leave game (deletes it)">${UI_ICON.door}</button>
       <span class="llm ${st.llm ? 'on' : ''}" title="${esc(st.reason || 'Claude is on')}"></span>
     </div>
   </header>`;
@@ -627,11 +628,12 @@ function onAct(el, ev) {
     case 'continue': app = load(); if (llmStatus().llm) app.karlaDown = null; /* Claude is reachable again: drop last week's "offline" label */ app.tab = 'traffic'; app.stationCity = null; if (app.sel) app.sel = { city: null, agent: null }; if (app.screen === 'busy') { app.game.pending = { control: null, karla: null }; app.screen = app.game.phase === 'setup' ? 'setup' : 'play'; app.active = 'control'; } render(); prefetchKarla(); return;
     case 'manual': return openModal(manualHTML());
     case 'man-tab': return showManualPage(el.dataset.page);
-    case 'quit': openModal(`<h2>Abandon this operation?</h2><p>The current game will be lost.</p><button class="btn red" data-act="quit-ok">Abandon</button> <button class="btn" data-act="close-modal">Keep playing</button>`); return;
+    case 'quit': openModal(`<div class="confirm leave">${UI_ICON.door}<h2>Leave this game?</h2><p>It's deleted. No winner, no debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Keep playing</button><button class="btn ghost" data-act="quit-ok">Leave and delete</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'quit-ok': clearSave(); app = null; closeModal(); return render();
-    case 'surrender': openModal(`<h2>Raise the white flag?</h2><p>${SIDE_LABEL[other(side)]} wins immediately.</p><button class="btn red" data-act="surrender-ok">Surrender</button> <button class="btn" data-act="close-modal">Fight on</button>`); return;
+    case 'surrender': openModal(`<div class="confirm give-up">${UI_ICON.flag}<h2>Surrender to ${SIDE_LABEL[other(side)]}?</h2><p>${SIDE_LABEL[other(side)]} wins now. It counts as a loss, and you go to the debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Fight on</button><button class="btn red" data-act="surrender-ok">Surrender</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'surrender-ok': surrender(g, side); closeModal(); app.screen = 'debrief'; save(); return render();
     case 'close-modal': return closeModal();
+    case 'journal': return openModal(journalHTML(g));
     case 'take': app.screen = g.phase === 'setup' ? 'setup' : 'play'; app.fresh = true; save(); return render();
     case 'shuffle': app.setup[side] = heuristicPlacement({ own: Object.values(g.agents).filter((a) => a.side === side), cities: g.cities }, Math.floor(Math.random() * 1e6)); save(); return render();
     case 'place': return confirmPlacement();

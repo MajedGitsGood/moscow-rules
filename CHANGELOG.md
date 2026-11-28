@@ -4,6 +4,16 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Added
+- **Karla's journal at the debrief:** a button at the end opens Karla's private notes, one entry a
+  week from placement on. Weeks the offline bot played are shown faintly.
+
+### Changed (leaving a game)
+- **Leaving and surrendering no longer look alike.** Leave is now a door icon, set apart from the
+  surrender flag. Each has its own confirmation, with "Keep playing" or "Fight on" first and focused:
+  leaving says the game is deleted with no debrief; surrendering, in red, says the other side wins
+  and it counts as a loss.
+
 ### Changed (the guide)
 - **How to play is now a six-page guide instead of one long page.** It opens on a short animated
   briefing (the lamp sweeps the map, a trusted agent's colours flip, another drops off the board) with
