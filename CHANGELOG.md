@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (placement and the morning)
+- **On the placement screen, drag an agent's token from one city to another** (as well as dragging
+  cards from the tray). No more selecting and reselecting to move someone.
+- **The morning plays out slower:** tokens take two seconds to travel, then the lamp swings to each
+  city and lingers there before the telegrams type out. A click or a key still skips it.
+- **A replay button** at the right of the week plate plays last night's morning again.
+
 ### Changed (crossfire)
 - **Strikes on the same night land all at once.** An agent killed that night still gets their own
   strike off, so two agents who go for each other both die. A trap still catches an attacker before

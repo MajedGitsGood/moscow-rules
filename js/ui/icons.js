@@ -32,6 +32,7 @@ export const UI_ICON = {
   skull: svg('<path d="M5 11a7 7 0 1 1 14 0c0 2.2-1 3.7-2.5 4.6V19H7.5v-3.4C6 14.7 5 13.2 5 11z"/><circle cx="9.3" cy="11" r="1.6" fill="currentColor" stroke="none"/><circle cx="14.7" cy="11" r="1.6" fill="currentColor" stroke="none"/><path d="M10.5 19v-2M13.5 19v-2"/>'),
   close: svg('<path d="M6 6l12 12M18 6 6 18"/>'),
   shuffle: svg('<path d="M3 7h4c4 0 6 10 10 10h4M18 14l3 3-3 3M3 17h4c1.5 0 2.7-1.3 3.7-3M14 7h7M18 4l3 3-3 3"/>'),
+  replay: svg('<path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4.5h4.5"/><path d="M10.5 9v6l4.5-3z" fill="currentColor" stroke="none"/>'),
   menu: svg('<path d="M4 7h16M4 12h16M4 17h16"/>'),
 };
 

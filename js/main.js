@@ -301,7 +301,7 @@ function hudTop(v, setup) {
     <div class="plate who ${side}"><span class="crest">${crest(side)}</span><div><b>${SIDE_LABEL[side].toUpperCase()}</b><small>${side === 'control' ? 'The Circus, London' : 'Moscow Centre'}</small></div>
       ${setup ? '' : `<div class="tally"><span class="us" title="Our agents still alive">${v.score.ours}<small>ours</small></span><span class="them" title="Their agents still alive">${v.score.theirs}<small>theirs</small></span></div>`}</div>
     ${app.mode === 'claude' && app.karlaDown ? `<div class="plate karla-down" title="${esc(app.karlaDown)}"><b>OFFLINE KARLA</b><small>${/refresh/i.test(app.karlaDown) ? 'Game updated · refresh the page' : /refus/i.test(app.karlaDown) ? 'Claude declined last week · the bot played' : 'Claude unreachable · the bot is playing'}</small></div>` : ''}
-    <div class="plate week">${setup ? '<b>PLACE YOUR NETWORKS</b><small>Pick an agent, then a city · three per city</small>' : `<b>WEEK ${Math.min(g.week, RULES.weeks)} <span>/ ${RULES.weeks}</span></b><div class="pips" title="Orders this week">${pips}<small>${ordersPerWeek(app.game) - used} orders left</small></div>`}</div>
+    <div class="plate week">${setup ? '<b>PLACE YOUR NETWORKS</b><small>Pick an agent, then a city · three per city</small>' : `<b>WEEK ${Math.min(g.week, RULES.weeks)} <span>/ ${RULES.weeks}</span></b><div class="pips" title="Orders this week">${pips}<small>${ordersPerWeek(app.game) - used} orders left</small></div>${app.prevPos ? `<button class="icon-btn replay-btn" data-act="replay" title="Replay last night">${UI_ICON.replay}</button>` : ''}`}</div>
     <div class="plate tools">
       ${setup ? '' : `<button class="icon-btn ${app.traffic ? 'on' : ''}" data-act="traffic" title="Traffic">${UI_ICON.traffic}</button>`}
       <button class="icon-btn" data-act="manual" title="Field Manual">${UI_ICON.book}</button>
@@ -635,6 +635,7 @@ function onAct(el, ev) {
     case 'shuffle': app.setup[side] = heuristicPlacement({ own: Object.values(g.agents).filter((a) => a.side === side), cities: g.cities }, Math.floor(Math.random() * 1e6)); save(); return render();
     case 'place': return confirmPlacement();
     case 'traffic': app.traffic = !app.traffic; return render();
+    case 'replay': app.fresh = true; if (app.replayed) delete app.replayed[side]; return render();
     case 'tab': app.tab = el.dataset.tab; app.traffic = true; return render();
     case 'stance': setStance(g, side, app.sel.agent, el.dataset.stance); save(); return render();
     case 'why': { const a = g.agents[el.dataset.agent]; app.whyFor = a.id; app.sel = { city: a.city, agent: null }; app.pick = null; return render(); }
@@ -876,10 +877,13 @@ document.addEventListener('pointerdown', (ev) => {
     if (a && a.side === app.active && ev.button === 0) drag = { id: a.id, x: ev.clientX, y: ev.clientY, ghost: null, play: true };
     return;
   }
-  const card = ev.target.closest('[data-drag]');
-  if (!card || app?.screen !== 'setup') return;
+  if (app?.screen !== 'setup' || ev.button !== 0) return;
+  // A card in the tray, or one of our tokens already on the map (to move it to another city).
+  const card = ev.target.closest('[data-drag]'), tok = ev.target.closest('.token');
+  const id = card?.dataset.drag || (tok && app.game.agents[tok.dataset.agent]?.side === app.active ? tok.dataset.agent : null);
+  if (!id) return;
   ev.preventDefault();
-  drag = { id: card.dataset.drag, x: ev.clientX, y: ev.clientY, ghost: null };
+  drag = { id, x: ev.clientX, y: ev.clientY, ghost: null };
 });
 function moveGhost(ev) { if (drag?.ghost) { drag.ghost.style.left = `${ev.clientX}px`; drag.ghost.style.top = `${ev.clientY}px`; } }
 document.addEventListener('pointermove', (ev) => {
@@ -931,7 +935,7 @@ document.addEventListener('pointerup', (ev) => {
   }
   const { id, ghost } = drag; drag = null;
   if (!ghost) { app.setupSel = app.setupSel === id ? null : id; render(); return; } // a click: select
-  ghost.remove();
+  ghost.remove(); justDragged = true; setTimeout(() => { justDragged = false; }, 0);
   const c = nearestCity(ev);
   if (c) { app.setupSel = id; placeSel(c); return; }
   render();

@@ -936,3 +936,7 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
   opacity: 0; transform: translateY(-3px); pointer-events: none; transition: opacity .12s, transform .12s; }
 .as-tip:hover::after, .as-tip:focus-visible::after { opacity: 1; transform: none; }
 .as-part:last-child .as-tip::after { left: auto; right: -40px; }
+.week:has(.replay-btn) { position: relative; padding-right: 44px !important; }
+.replay-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; opacity: .7; }
+.replay-btn:hover { opacity: 1; }
+.replay-btn .ico { width: 17px; height: 17px; }

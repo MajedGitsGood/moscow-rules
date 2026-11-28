@@ -49,7 +49,7 @@ export function playMorning(root, { prev, inbox, week }) {
     tok.animate([
       { transform: `translate(${tx + fx - cx}px,${ty + fy - cy}px)`, opacity: 0.35 },
       { transform: `translate(${tx}px,${ty}px)`, opacity: 1 },
-    ], { duration: 1100, delay: 150, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
+    ], { duration: 2000, delay: 200, easing: 'cubic-bezier(.45,0,.2,1)', fill: 'backwards' });
   }
 
   const wires = nightWires(inbox, week);
@@ -60,11 +60,11 @@ export function playMorning(root, { prev, inbox, week }) {
 
   // The timeline, in seconds from now.
   const cities = [...new Set(wires.map((w) => w.city))];
-  // Brisk: about 2.5 s for one event, 4 s for three. A click or key skips straight to the reports.
-  const lampKeys = [[0, LAMP_REST], [0.3, LAMP_REST]];
-  let t = 0.3;
-  for (const c of cities) { lampKeys.push([t += 0.35, [...cityXY(c), 230]], [t += 0.25, [...cityXY(c), 230]]); }
-  lampKeys.push([t += 0.4, LAMP_REST]);
+  // Unhurried: about 5 s for one event, 9 s for three. A click or key skips straight to the reports.
+  const lampKeys = [[0, LAMP_REST], [1.2, LAMP_REST]]; // the tokens travel first
+  let t = 1.2;
+  for (const c of cities) { lampKeys.push([t += 0.8, [...cityXY(c), 230]], [t += 1.1, [...cityXY(c), 230]]); }
+  lampKeys.push([t += 0.7, LAMP_REST]);
   const slipAt = (i) => t - 0.1 + i * 0.35;                       // each slip slides in, then types
   const typeFor = (w) => Math.min(0.7, 0.2 + w.text.length / 110);
   const flyAt = Math.max(...wires.map((w, i) => slipAt(i) + 0.15 + typeFor(w))) + 0.35;
