@@ -85,6 +85,16 @@ const inbox = (g, side) => viewFor(g, side).inbox.map((m) => m.text).join(' | ')
   week(g, [{ agentId: ll.id, type: 'surveil' }]);
   ok(!ll.prep && !legalOrders(g, 'control', ll.id).some((l) => l.type === 'strike'), 'an unused preparation expires after that week');
 }
+{ const { g, get } = setup({ control: { scalphunter: 'A' }, karla: { scalphunter: 'A' } });
+  const c = get('control', 'scalphunter'), k = get('karla', 'scalphunter');
+  week(g, [{ agentId: c.id, type: 'strike', targetId: k.id }], [{ agentId: k.id, type: 'strike', targetId: c.id }]);
+  ok(!c.alive && !k.alive, 'crossfire: two agents who strike each other the same night both die');
+}
+{ const { g, get } = setup({ control: { scalphunter: 'A', ferret: 'A' }, karla: { scalphunter: 'A', lamplighter: 'A' } });
+  const c = get('control', 'scalphunter'), fe = get('control', 'ferret'), k = get('karla', 'scalphunter'), ll = get('karla', 'lamplighter');
+  week(g, [{ agentId: fe.id, type: 'trap', when: 'tonight' }, { agentId: c.id, type: 'strike', targetId: ll.id }], [{ agentId: k.id, type: 'strike', targetId: fe.id }]);
+  ok(!k.alive && k.eliminated.how === 'trapped' && fe.alive && !ll.alive, 'crossfire: a trap still beats a strike, while other strikes that night land');
+}
 { const { g, get } = setup({ control: { scalphunter: 'A' }, karla: { ferret: 'A', lamplighter: 'A' } });
   const sh = get('control', 'scalphunter'), fe = get('karla', 'ferret'), ll = get('karla', 'lamplighter');
   week(g, [{ agentId: sh.id, type: 'strike', targetId: ll.id }], [{ agentId: fe.id, type: 'trap' }]);

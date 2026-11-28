@@ -33,7 +33,7 @@ const ORDERS = [
   ['surveil', 'Surveil', 'Lamplighters only: learn every role here'],
   ['lielow', 'Lie low', 'Vanish for a week'],
   ['prepare', 'Prepare', 'Study a target, strike next week (or lose it)'],
-  ['strike', 'Strike', 'Kill, unless trapped that night'],
+  ['strike', 'Strike', 'Kill, unless trapped that night. Strikes land at once: shoot each other and both die'],
   ['trap', 'Trap', 'One night. Ferrets: tonight. Others: next week (loud)'],
   ['approach', 'Approach', `${RULES.approachesToTurn} pitches turn them, unseen`],
   ['vet', 'Vet', 'Test one of ours'],

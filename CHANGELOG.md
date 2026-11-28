@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (crossfire)
+- **Strikes on the same night land all at once.** An agent killed that night still gets their own
+  strike off, so two agents who go for each other both die. A trap still catches an attacker before
+  their shot lands, and a Counterspy killed that night still springs the trap they set.
+
 ### Changed (rules and safety)
 - **A prepared attack expires.** It can be used the week after it's prepared and no other; strike then
   or lose it. (It used to last until the agent struck or moved.)

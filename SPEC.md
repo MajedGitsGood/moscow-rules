@@ -31,7 +31,8 @@ have turned, choose their lie. Executing one of your own agents is free.
 ## Resolution
 Leaks (orders to turned agents reach the turner), moves, traps, strikes, preparations, approaches,
 vetting, then reports. A strike kills unless the target's side has a trap in the city that night (the
-attacker dies) or the target is lying low (nothing happens). Traps catch on one night only: a
+attacker dies) or the target is lying low (nothing happens). Strikes land all at once: an agent killed
+that night still gets their own strike off, so two agents who go for each other both die. Traps catch on one night only: a
 Ferret's tonight, anyone's next week after a loud week of setting up.
 
 **Footprints.** Every order leaves a footprint that enemies in the same city may notice, drawn from

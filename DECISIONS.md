@@ -4,6 +4,17 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ---
 
+## 2026-11-28: Strikes are simultaneous (crossfire)
+**Decision:** Every strike ordered on a night resolves against the state at the start of the shooting:
+attackers killed that night still strike, a target hit twice dies once, and traps set before the
+shooting still spring even if their setter dies. A trap still beats a strike.
+**Why:** The user's picture: "all the agents were hanging around and the shooting started, so several
+died in the crossfire". Random strike order made a mutual strike a coin flip with no in-game reason.
+Simulated balance is unchanged (400 games: 6 agents 160-182 vs 158-184 before; 8 agents 200-164 vs
+195-166), since mutual strikes are rare.
+**Rejected:** *Keep the random order* (an arbitrary winner). *Let traps lose to a simultaneous strike*
+(a trap's whole point is catching the attacker first).
+
 ## 2026-11-28: Efficiency replaces Kept in the Tradecraft rating
 **Decision:** The first quarter of the rating is the share of a side's orders that paid off, out of all
 the orders it could have given; Kept (agents still loyal and alive) is dropped.

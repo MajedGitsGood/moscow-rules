@@ -300,11 +300,17 @@ export function resolveWeek(game) {
     game.traps.push({ side: o.side, city: a.city, setterId: a.id, night, dud: !obeys(game, a) });
   }
 
-  // 3. Strikes, in random order.
+  // 3. Strikes, all at once: every agent alive when the shooting starts gets their strike off, even if
+  //    another strike kills them that same night (the crossfire). A trap still beats a strike: it
+  //    catches the attacker before the shot lands. Order only decides which attacker an armed trap
+  //    catches when several walk into the same city.
+  const atStart = new Set(Object.values(game.agents).filter((a) => a.alive).map((a) => a.id));
+  const killedTonight = new Set();
+  const armed = game.traps.filter((x) => x.night === w && !x.dud); // set before the shooting: a setter killed tonight still springs it
   for (const o of withRng(game, (r) => r.shuffle(of('strike')))) {
     const s = game.agents[o.agentId], t = game.agents[o.targetId];
-    if (!s.alive) continue;
-    if (!t.alive || s.city !== t.city || quiet.has(t.id)) {
+    if (!atStart.has(s.id)) continue;
+    if (!atStart.has(t.id) || s.city !== t.city || quiet.has(t.id)) {
       // Moved, already dead, or lying low: an agent who has gone to ground can't be found.
       send(game, o.side, { kind: 'report', from: s.id, city: s.city, text: `${t.name} was not where we expected. Nothing done.` });
       continue;
@@ -315,19 +321,24 @@ export function resolveWeek(game) {
       send(game, s.turnedBy, { kind: 'source', from: s.id, city: s.city, text: `I was sent to kill ${t.name}. I let it lapse, as instructed.` });
       continue;
     }
-    const trap = game.traps.find((x) => x.side === t.side && x.city === s.city && x.night === w && !x.dud);
+    const trap = armed.find((x) => x.side === t.side && x.city === s.city);
     if (trap) {
+      // An attacker already cut down in the crossfire never reaches the trap; the strike simply fails.
+      if (!s.alive) continue;
       eliminate(game, s, 'trapped', t.side);
+      armed.splice(armed.indexOf(trap), 1);
       game.traps = game.traps.filter((x) => x !== trap);
       send(game, o.side, { kind: 'event', tone: 'loss', from: null, city: s.city, text: `${fullName(s)} went for ${t.name} in ${s.city} and walked into a trap. We have lost them.` });
       send(game, t.side, { kind: 'event', tone: 'win', from: trap.setterId, city: s.city, text: `The trap in ${s.city} worked. ${fullName(s)} came for ${t.name} and is in our hands.` });
       attacks.push({ city: s.city, attacker: s, target: t, result: 'trapped' });
       continue;
     }
+    attacks.push({ city: s.city, attacker: s, target: t, result: 'killed' });
+    if (killedTonight.has(t.id)) continue; // two shots at one target: it dies once
+    killedTonight.add(t.id);
     eliminate(game, t, 'killed', o.side);
     send(game, t.side, { kind: 'event', tone: 'loss', from: null, city: s.city, text: `${fullName(t)} was found dead in ${s.city}.` });
     send(game, o.side, { kind: 'event', tone: 'win', from: s.id, city: s.city, text: `${t.name} is dead in ${s.city}.` });
-    attacks.push({ city: s.city, attacker: s, target: t, result: 'killed' });
   }
 
   // 4. Preparations. A preparation is good for the following week only: strike then or lose it.
