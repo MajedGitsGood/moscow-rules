@@ -7,8 +7,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ### Changed (placement and the morning)
 - **On the placement screen, drag an agent's token from one city to another** (as well as dragging
   cards from the tray). No more selecting and reselecting to move someone.
-- **The morning plays out slower:** tokens take two seconds to travel, then the lamp swings to each
-  city and lingers there before the telegrams type out. A click or a key still skips it.
+- **The morning plays out city by city:** tokens travel first, then the lamp swings to each city where
+  something happened and you see it there: an agent who died stands in the light, flashes red, greys
+  and fades; an agent we turned glows purple; agents our people watched or pitched glow gold as their
+  roles fade in. Each telegram types out at reading pace while the lamp is on its city and stays up
+  as the next one arrives. About 5 seconds for one event, no more than about 11 for three. A click or
+  a key still skips it.
+- Surveillance that names an agent's role now gets its own telegram in the morning.
 - **A replay button** at the right of the week plate plays last night's morning again.
 
 ### Changed (crossfire)

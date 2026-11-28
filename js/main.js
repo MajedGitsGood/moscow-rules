@@ -187,7 +187,7 @@ function render() {
   if (app.screen === 'play') {
     const v = viewFor(app.game, app.active);
     tintCells(root, v); placePop(); applyNavFocus(); $('#why-in')?.focus();
-    if ($('.stage.replay')) { (app.replayed ||= {})[app.active] = app.game.week; playMorning(root, { prev: app.prevPos, inbox: v.inbox, week: app.game.week }); }
+    if ($('.stage.replay')) { (app.replayed ||= {})[app.active] = app.game.week; playMorning(root, { prev: app.prevPos, inbox: v.inbox, week: app.game.week, view: v }); }
   }
   if (app.screen === 'setup') tintCells(root, setupView());
 }
