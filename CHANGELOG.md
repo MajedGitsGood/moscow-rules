@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.0.0] — 2026-11-28
+
 ### Added
 - **Karla's journal at the debrief:** a button at the end opens Karla's private notes, one entry a
   week from placement on. Weeks the offline bot played are shown faintly.
@@ -401,3 +403,5 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 - Claude integration through a local proxy (`server.js`): Opus 5.5 for Karla, Haiku 5.5 for cable
   interpretation and agent voices, per-session token budgets, owner bypass, offline fallbacks throughout.
 - Field Manual (in game) and `STRATEGY.md`; rule checks (`npm test`) and balance simulation (`npm run simulate`).
+
+[1.0.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.0.0
