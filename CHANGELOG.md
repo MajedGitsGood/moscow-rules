@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (the guide)
+- **How to play is now a six-page guide instead of one long page.** It opens on a short animated
+  briefing (the lamp sweeps the map, a trusted agent's colours flip, another drops off the board) with
+  the whole game in three numbers, then walks through The week, Agents, Orders, Reports, and Moles &
+  tradecraft. Tabs jump between pages, Back/Next walk through them, the arrow keys turn pages, and it
+  reopens where you left off.
+
 ### Changed (placement and the morning)
 - **On the placement screen, drag an agent's token from one city to another** (as well as dragging
   cards from the tray). No more selecting and reselecting to move someone.

@@ -14,7 +14,7 @@ import { mapBase, mapOverlay, mapLight, cityXY, tintCells, MAP_SIZE } from './ui
 import { playMorning } from './ui/replay.js';
 import { portrait, SPYMASTER } from './ui/portraits.js';
 import { ROLE_ICON, ORDER_ICON, UI_ICON, LANDMARK_ICON } from './ui/icons.js';
-import { manualHTML } from './ui/manual.js';
+import { manualHTML, showManualPage, stepManual } from './ui/manual.js';
 import { debriefHTML } from './ui/debrief.js';
 import { analyze } from './analysis.js';
 import { lexHTML, lex, lexMode, setLexMode, gameName, label, crest } from './lexicon.js';
@@ -626,6 +626,7 @@ function onAct(el, ev) {
     case 'new': return startNew(prefs.players === '2' ? 'hotseat' : 'claude', Number(prefs.size)); // Claude, or the bot when Claude can't be reached
     case 'continue': app = load(); if (llmStatus().llm) app.karlaDown = null; /* Claude is reachable again: drop last week's "offline" label */ app.tab = 'traffic'; app.stationCity = null; if (app.sel) app.sel = { city: null, agent: null }; if (app.screen === 'busy') { app.game.pending = { control: null, karla: null }; app.screen = app.game.phase === 'setup' ? 'setup' : 'play'; app.active = 'control'; } render(); prefetchKarla(); return;
     case 'manual': return openModal(manualHTML());
+    case 'man-tab': return showManualPage(el.dataset.page);
     case 'quit': openModal(`<h2>Abandon this operation?</h2><p>The current game will be lost.</p><button class="btn red" data-act="quit-ok">Abandon</button> <button class="btn" data-act="close-modal">Keep playing</button>`); return;
     case 'quit-ok': clearSave(); app = null; closeModal(); return render();
     case 'surrender': openModal(`<h2>Raise the white flag?</h2><p>${SIDE_LABEL[other(side)]} wins immediately.</p><button class="btn red" data-act="surrender-ok">Surrender</button> <button class="btn" data-act="close-modal">Fight on</button>`); return;
@@ -948,6 +949,13 @@ function nearestCity(ev) {
   for (const c of app.game.cities) { const [x, y] = cityXY(c); const d = Math.hypot(p.x - x, p.y - y); if (d < bd) { bd = d; best = c; } }
   return best;
 }
+
+// The guide: left and right arrows turn its pages.
+document.addEventListener('keydown', (ev) => {
+  if ($('#modal').hidden || !$('.manual') || !['ArrowLeft', 'ArrowRight'].includes(ev.key) || ev.target.matches?.('input, textarea')) return;
+  ev.preventDefault(); ev.stopImmediatePropagation();
+  stepManual(ev.key === 'ArrowRight' ? 1 : -1);
+}, true);
 
 // ---------- modal ----------
 function openModal(html) { $('#modal-card').innerHTML = lexHTML(`<button class="icon-btn modal-x" data-act="close-modal">${UI_ICON.close}</button>${html}`); $('#modal').hidden = false; }
