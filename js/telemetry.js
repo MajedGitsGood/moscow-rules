@@ -14,7 +14,7 @@
     // GoatCounter site code only, -> https://moscow-rules.goatcounter.com
     goatcounterCode: 'moscow-rules',
     // Sentry loader key: the hex in <script src="https://js.sentry-cdn.com/THIS_KEY.min.js">
-    sentryLoaderKey: '',
+    sentryLoaderKey: '20218bcaf9d3e7e6147c84179388f25c',
   };
 
   var LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
