@@ -9,7 +9,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 ### Added
 - **Optional usage and error tracking**, the same setup as Hall of Mirrors: cookie-free GoatCounter
   counts (games started, finished by result, left, Claude going offline, JS errors) and Sentry crash
-  reports. Off until the site codes are filled in (docs/TELEMETRY.md); local play is never counted,
+  reports (setup in docs/TELEMETRY.md). Local play is never counted,
   Do Not Track is respected, and nothing about a game's content is sent.
 
 ### Fixed
