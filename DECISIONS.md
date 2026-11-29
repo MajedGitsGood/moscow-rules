@@ -4,6 +4,18 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ---
 
+## 2026-11-29: Usage and error tracking, same as Hall of Mirrors
+**Decision:** Port Hall of Mirrors' `js/telemetry.js` (GoatCounter events plus the Sentry loader behind one
+`track()` helper), off until configured. Events are named with the mode (`game-won-claude`) because
+GoatCounter counts names only. The game-end event fires from render on the first debrief, flagged on
+`app`, so every way a game ends (last week, surrender, Karla resigning) is counted once. Localhost is
+never counted.
+**Why:** The user wants to see real play: how many games, against whom, how they end, and when Claude
+drops out. Reusing the known setup means one GoatCounter account and one pattern across both games.
+**Rejected:** *Google Analytics* (cookies and a consent banner). *Sending game details* (orders, reports,
+Claude's text): not needed for these questions, and it would make the game far less private.
+*Reusing Hall of Mirrors' Sentry project* (the two games' errors would mix).
+
 ## 2026-11-28: Strikes are simultaneous (crossfire)
 **Decision:** Every strike ordered on a night resolves against the state at the start of the shooting:
 attackers killed that night still strike, a target hit twice dies once, and traps set before the

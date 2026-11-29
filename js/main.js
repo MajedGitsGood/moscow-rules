@@ -83,6 +83,7 @@ function startNew(mode, size = 10) {
   app.setupSel = Object.values(game.agents).find((a) => a.side === 'control').id;
   ahead = null;
   aheadPlacement = mode === 'claude' ? { seed: game.seed, promise: claudePlacement(game, 'karla', viewFor(game, 'karla')) } : null;
+  track(`game-started-${mode}`, { size });
   save(); render();
 }
 
@@ -147,6 +148,7 @@ async function endWeek() {
     if (app.mode === 'claude') {
       const was = app.karlaDown;
       app.karlaDown = r.via === 'bot' ? (r.error || 'Claude unavailable') : null;
+      if (app.karlaDown && !was) track('claude-offline', { why: app.karlaDown });
       if (app.karlaDown && !was) setTimeout(() => toast(/refresh/i.test(app.karlaDown) ? `${app.karlaDown} The offline bot played this week.` : /refus/i.test(app.karlaDown) ? 'Claude declined to play Karla this week, so the offline bot did. Claude is asked again next week.' : `Karla lost his line to Claude (${app.karlaDown}). The offline bot played this week; Claude will be tried again each week.`, 8000), 600);
       if (!app.karlaDown && was) setTimeout(() => toast('Karla is back on Claude.'), 600);
     }
@@ -175,6 +177,18 @@ async function dusk() {
 
 // ---------- render ----------
 let baseKey = null, baseSvg = '';
+// Usage counts (js/telemetry.js; does nothing until configured). Event names carry the mode because
+// GoatCounter counts names only.
+const track = (event, props) => { try { window.track?.(event, props); } catch {} };
+function trackEnd() {
+  if (!app || app.screen !== 'debrief' || app.endTracked) return;
+  app.endTracked = true;
+  const w = app.game.outcome?.winner, sur = app.game.surrendered;
+  const result = app.mode === 'hotseat' ? 'finished' : sur === 'control' ? 'surrendered' : w === 'control' ? 'won' : w ? 'lost' : 'drawn';
+  track(`game-${result}-${app.mode}`, { week: app.game.week });
+  save();
+}
+
 function render() {
   const root = $('#app');
   document.title = gameName();
@@ -184,6 +198,7 @@ function render() {
   if (app.sel) app.stationCity = app.sel.city;
   const screens = { setup: playScreen, play: playScreen, handoff: handoffScreen, busy: busyScreen, debrief: debriefScreen };
   root.innerHTML = lexHTML((screens[app.screen] || playScreen)());
+  trackEnd();
   if (app.screen === 'play') {
     const v = viewFor(app.game, app.active);
     tintCells(root, v); placePop(); applyNavFocus(); $('#why-in')?.focus();
@@ -629,7 +644,7 @@ function onAct(el, ev) {
     case 'manual': return openModal(manualHTML());
     case 'man-tab': return showManualPage(el.dataset.page);
     case 'quit': openModal(`<div class="confirm leave">${UI_ICON.door}<h2>Leave this game?</h2><p>It's deleted. No winner, no debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Keep playing</button><button class="btn ghost" data-act="quit-ok">Leave and delete</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
-    case 'quit-ok': clearSave(); app = null; closeModal(); return render();
+    case 'quit-ok': track(`game-left-${app.mode}`, { week: app.game.week }); clearSave(); app = null; closeModal(); return render();
     case 'surrender': openModal(`<div class="confirm give-up">${UI_ICON.flag}<h2>Surrender to ${SIDE_LABEL[other(side)]}?</h2><p>${SIDE_LABEL[other(side)]} wins now. It counts as a loss, and you go to the debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Fight on</button><button class="btn red" data-act="surrender-ok">Surrender</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'surrender-ok': surrender(g, side); closeModal(); app.screen = 'debrief'; save(); return render();
     case 'close-modal': return closeModal();
