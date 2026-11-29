@@ -42,19 +42,25 @@ export const llmStatus = () => status;
 export class LLMUnavailable extends Error {}
 
 // kind: 'karla' | 'interpret' | 'voice'. Returns parsed JSON (all calls use structured output).
+const TIMEOUT_MS = { voice: 30_000, karla: 120_000, debrief: 120_000 };
+
 export async function callClaude(kind, { system, user, schema, maxTokens }) {
   if (!status.llm) throw new LLMUnavailable(status.reason || 'LLM off');
-  let r;
+  let r, j;
+  // A call that hangs (a phone that locked mid-request, a dropped connection) must not stall the game:
+  // give up after a generous wait and let the offline fallback play instead.
+  const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), TIMEOUT_MS[kind] || 90_000);
   try {
     r = await fetch(`${API}/api/claude`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'X-Session': sessionId(), 'X-Owner-Token': ownerToken() },
       body: JSON.stringify({ kind, system, user, schema, max_tokens: maxTokens }),
+      signal: ctl.signal,
     });
+    j = await r.json().catch(() => ({}));
   } catch (e) {
-    throw new LLMUnavailable('Proxy unreachable');
-  }
-  const j = await r.json().catch(() => ({}));
+    throw new LLMUnavailable(ctl.signal.aborted ? 'Claude took too long' : 'Proxy unreachable');
+  } finally { clearTimeout(timer); }
   if (j.remaining !== undefined) status.remaining = j.remaining;
   if (r.status === 402 || r.status === 503 || (r.status === 409 && j.stale)) {
     status.llm = false;

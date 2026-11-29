@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- **The debrief can no longer hang.** A Claude call that stalls (a phone that locked mid-request, a
+  dropped connection) now gives up after two minutes (30 seconds for report voices), and the game's own
+  write-up, pros and cons included, shows instead. Karla's week falls back to the bot the same way.
+
 ### Changed
 - **"Your orders so far" shows where each order was given:** the agent's city beside their name, and
   for a move the route ("Istanbul → London"). Games already under way get it too.
