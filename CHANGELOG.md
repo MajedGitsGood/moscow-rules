@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.2.0] — 2026-11-29
+
 ### Changed (phones)
 - **Playable on a phone.** The header is one slim row (scores, week, tools). The map sits at the top
   and is framed on the playing area, so cities are about 30% bigger. Reports, City, Ours and Theirs
@@ -426,5 +428,6 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   interpretation and agent voices, per-session token budgets, owner bypass, offline fallbacks throughout.
 - Field Manual (in game) and `STRATEGY.md`; rule checks (`npm test`) and balance simulation (`npm run simulate`).
 
+[1.2.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.2.0
 [1.1.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.0.0
