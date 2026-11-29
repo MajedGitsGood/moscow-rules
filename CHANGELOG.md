@@ -4,6 +4,12 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (phones)
+- The title screen's options get more room: clear space under the tagline and between the player,
+  agent-count and Begin buttons.
+- No "why?" note after giving an order on a phone (typing breaks the flow on a small screen). Tapping
+  a queued order there reopens that agent's orders instead. Desktop still asks.
+
 ## [1.2.0] — 2026-11-29
 
 ### Changed (phones)

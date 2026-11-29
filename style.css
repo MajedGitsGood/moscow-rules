@@ -1042,7 +1042,10 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
   :root { --hud: 50px; --map-h: calc(100vw * .744); --end-h: 50px; --queue-h: 42px; }
   /* title: words up top, the two spymasters small at the foot, never behind the buttons */
   .title { place-items: start center; }
-  .title-text { margin-top: max(9dvh, 24px); gap: 14px; }
+  .title-text { margin-top: max(10dvh, 24px); gap: 18px; }
+  .tagline { margin-bottom: 30px; }
+  .setup-opts { gap: 18px; }
+  .title .begin { margin-top: 22px; }
   .title h1 { font-size: clamp(34px, 11vw, 52px); }
   .tagline { font-size: 13px; }
   .fig { width: 30vw; max-height: 26dvh; }

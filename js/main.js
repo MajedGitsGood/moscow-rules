@@ -632,7 +632,7 @@ function queue(order) {
   if (prev?.why) order.why = prev.why;
   app.queued[side] = app.queued[side].filter((o) => o.agentId !== order.agentId);
   app.queued[side].push(order);
-  app.whyFor = order.agentId; // ask for the reason now, while it's fresh
+  app.whyFor = isPhone() ? null : order.agentId; // ask for the reason now, while it's fresh (not on phones: typing breaks the flow)
   app.pick = null;
   app.sel = { city: app.game.agents[order.agentId].city, agent: null };
   save(); render();
@@ -674,7 +674,9 @@ function onAct(el, ev) {
       if (isPhone() && app.traffic && (({ notes: 'theirs' })[app.tab] || app.tab || 'traffic') === el.dataset.tab) { app.traffic = false; return render(); }
       app.tab = el.dataset.tab; app.traffic = true; return render();
     case 'stance': setStance(g, side, app.sel.agent, el.dataset.stance); save(); return render();
-    case 'why': { const a = g.agents[el.dataset.agent]; app.whyFor = a.id; app.sel = { city: a.city, agent: null }; app.pick = null; return render(); }
+    case 'why': { const a = g.agents[el.dataset.agent];
+      if (isPhone()) { app.sel = { city: a.city, agent: a.id }; app.pick = null; return render(); } // on phones a queued order reopens that agent's orders
+      app.whyFor = a.id; app.sel = { city: a.city, agent: null }; app.pick = null; return render(); }
     case 'pick-agent': { const a = g.agents[el.dataset.agent]; app.sel = { city: a.city, agent: app.sel.agent === a.id ? null : a.id }; app.pick = null; if (app.nav) { app.nav.orders = 0; app.nav.roles = 0; } return render(); }
     case 'select': { const a = g.agents[el.dataset.agent]; if (!a.alive) return; app.sel = { city: a.city, agent: a.id }; app.pick = null; return render(); }
     case 'setrole': { const r = el.dataset.role; if (r === 'unknown') delete app.notes[side].roles[el.dataset.agent]; else app.notes[side].roles[el.dataset.agent] = r; save(); return render(); }
