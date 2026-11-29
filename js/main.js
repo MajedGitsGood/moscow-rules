@@ -129,7 +129,14 @@ function applyVoices(g) {
   }
 }
 
+let ending = false; // a second tap on End during the dusk fade must not run the week twice
 async function endWeek() {
+  if (ending) return;
+  ending = true;
+  try { await runWeek(); } finally { ending = false; }
+}
+
+async function runWeek() {
   const g = app.game, side = app.active;
   app.whyFor = null;
   const orders = app.queued[side];

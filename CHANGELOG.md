@@ -11,6 +11,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   Do Not Track is respected, and nothing about a game's content is sent.
 
 ### Fixed
+- A quick double tap on End week could run the night twice and throw an error.
 - Leaving the debrief before its analysis finished could attach that analysis to the next game.
 
 ## [1.0.0] — 2026-11-28
