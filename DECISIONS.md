@@ -4,6 +4,18 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ---
 
+## 2026-11-29: Phones get their own layout: map on top, a bottom sheet below
+**Decision:** At 640px and below, the map sits under a one-row header at its natural shape, framed on the
+playing area (viewBox 60 60 780 580: every city in the pool plus room for tokens). The side panel
+becomes a bottom sheet that fills the space between the map and the order strip and folds to its tabs;
+the order popover becomes a bottom sheet. Wider screens are unchanged.
+**Why:** On a phone, the desktop's floating plates stacked three deep over the map and the panel covered
+most of it; the user called mobile "basically unplayable". Putting the map and the sheet side by side
+vertically means nothing covers the map unless you open an agent's orders.
+**Rejected:** *Pinch-zoom and pan on the map* (more code and gestures for a 6-city board; framing the
+playing area got most of the size back). *A tool column down the right edge* (it covered Moscow).
+*Hiding the panel by default on phones* (the morning's reports are the point of each turn).
+
 ## 2026-11-29: Usage and error tracking, same as Hall of Mirrors
 **Decision:** Port Hall of Mirrors' `js/telemetry.js` (GoatCounter events plus the Sentry loader behind one
 `track()` helper), off until configured. Events are named with the mode (`game-won-claude`) because

@@ -4,6 +4,16 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (phones)
+- **Playable on a phone.** The header is one slim row (scores, week, tools). The map sits at the top
+  and is framed on the playing area, so cities are about 30% bigger. Reports, City, Ours and Theirs
+  share a bottom sheet under the map: tap the open tab (or the handle) to fold it down to its tabs.
+  An agent's orders open as a sheet from the bottom. The order slots and End week are slim strips,
+  and the morning's telegrams stack full width under the map.
+- On a phone, placement uses a compact two-row tray under the map, the title screen keeps the two
+  spymasters small and clear of the buttons, the handoff stacks, and the guide's tabs scroll to the
+  page you're on. Text boxes no longer make iPhones zoom in.
+
 ## [1.1.0] — 2026-11-29
 
 ### Added

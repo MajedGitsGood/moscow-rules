@@ -291,14 +291,14 @@ function playScreen() {
   const fresh = app.fresh && !setup; app.fresh = false;
   const replay = fresh && app.prevPos && app.replayed?.[side] !== g.week;
   return `<div class="stage ${fresh ? 'fresh' : ''} ${replay ? 'replay' : ''} ${side} ${setup ? 'is-setup' : ''} ${app.pick ? 'picking' : ''} ${!setup && app.traffic ? 'traffic-open' : ''}">
-    <svg class="map" viewBox="0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}" preserveAspectRatio="xMidYMid meet">${base(g)}
+    <svg class="map" viewBox="${isPhone() ? PHONE_VIEW : `0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}`}" preserveAspectRatio="xMidYMid meet">${base(g)}
       <g id="overlay">${mapOverlay({ view: v, selected: app.sel.city, orders: setup ? [] : app.queued[side], moveTargets, roleOf: roleInfo(side), trustOf: trustOf(side), numbers: null })}</g>
       ${mapLight()}
     </svg>
     <div class="night"></div>
     ${hudTop(v, setup)}
     ${setup ? setupTray(v) : ''}
-    ${!setup && app.traffic ? sidePanel(v) : ''}
+    ${!setup ? sidePanel(v) : ''}
     ${!setup && app.sel.agent ? orderPop(v) : ''}
     ${!setup ? queueStrip(v) + endTurn(v) : ''}
     ${app.pick?.type === 'move' ? `<div class="pick-hint">${pickHint()}<button class="btn small ghost" data-act="cancel-pick">Cancel</button></div>` : ''}
@@ -458,8 +458,14 @@ function orderPop(v) {
 const stageBox = (el, stage) => { const r = el.getBoundingClientRect(); return { l: r.left - stage.left, t: r.top - stage.top, r: r.right - stage.left, b: r.bottom - stage.top }; };
 const overlap = (a, b) => Math.max(0, Math.min(a.r, b.r) - Math.max(a.l, b.l)) * Math.max(0, Math.min(a.b, b.b) - Math.max(a.t, b.t));
 
+const isPhone = () => matchMedia('(max-width: 640px)').matches;
+// On phones the map frames just the playing area (every city in the pool, with room for its tokens), so
+// cities come out about 30% bigger. Its shape is --map-h in style.css (580 / 780 = .744).
+const PHONE_VIEW = '60 60 780 580';
+matchMedia('(max-width: 640px)').addEventListener('change', () => { if (app) render(); });
 function placePop() {
   const pop = $('#pop'); if (!pop) return;
+  if (isPhone()) { pop.style.left = pop.style.top = ''; return; } // a bottom sheet on phones (style.css)
   const tok = document.querySelector(`.cp-row[data-agent="${app.sel.agent}"]`) || document.querySelector(`.token[data-agent="${app.sel.agent}"]`);
   const stage = $('.stage').getBoundingClientRect();
   const r = tok ? tok.getBoundingClientRect() : { left: stage.width / 2, right: stage.width / 2, top: stage.height / 2, bottom: stage.height / 2 };
@@ -505,7 +511,9 @@ function sidePanel(v) {
   const tab = { notes: 'theirs' }[app.tab] || app.tab || 'traffic';
   const t = (k, label) => `<button class="${tab === k ? 'on' : ''} tab-${k}" data-act="tab" data-tab="${k}">${label}</button>`;
   const body = { station: stationView, ours: oursList, theirs: theirsList }[tab] || traffic;
-  return `<aside class="panel traffic">
+  // Closed, it is hidden on wide screens; on phones it folds down to its tabs (a bottom sheet).
+  return `<aside class="panel traffic ${app.traffic ? '' : 'shut'}">
+    <button class="sheet-grip" data-act="traffic" aria-label="${app.traffic ? 'Fold the panel down' : 'Open the panel'}"><i></i></button>
     <div class="tabs">${t('traffic', 'Traffic')}${t('station', label('Station', 'City'))}${t('ours', 'Ours')}${t('theirs', 'Theirs')}</div>
     <div class="tp-body">${body(v)}</div></aside>`;
 }
@@ -649,7 +657,7 @@ function onAct(el, ev) {
     case 'pref': { prefs[el.dataset.key] = el.dataset.val; try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch {} return render(); }
     case 'new': return startNew(prefs.players === '2' ? 'hotseat' : 'claude', Number(prefs.size)); // Claude, or the bot when Claude can't be reached
     case 'continue': app = load(); if (llmStatus().llm) app.karlaDown = null; /* Claude is reachable again: drop last week's "offline" label */ app.tab = 'traffic'; app.stationCity = null; if (app.sel) app.sel = { city: null, agent: null }; if (app.screen === 'busy') { app.game.pending = { control: null, karla: null }; app.screen = app.game.phase === 'setup' ? 'setup' : 'play'; app.active = 'control'; } render(); prefetchKarla(); return;
-    case 'manual': return openModal(manualHTML());
+    case 'manual': openModal(manualHTML()); return showManualPage(document.querySelector('.manual')?.dataset.page);
     case 'man-tab': return showManualPage(el.dataset.page);
     case 'quit': openModal(`<div class="confirm leave">${UI_ICON.door}<h2>Leave this game?</h2><p>It's deleted. No winner, no debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Keep playing</button><button class="btn ghost" data-act="quit-ok">Leave and delete</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'quit-ok': track(`game-left-${app.mode}`, { week: app.game.week }); clearSave(); app = null; closeModal(); return render();
@@ -662,7 +670,9 @@ function onAct(el, ev) {
     case 'place': return confirmPlacement();
     case 'traffic': app.traffic = !app.traffic; return render();
     case 'replay': app.fresh = true; if (app.replayed) delete app.replayed[side]; return render();
-    case 'tab': app.tab = el.dataset.tab; app.traffic = true; return render();
+    case 'tab': // on phones, tapping the open tab folds the sheet down to show the map
+      if (isPhone() && app.traffic && (({ notes: 'theirs' })[app.tab] || app.tab || 'traffic') === el.dataset.tab) { app.traffic = false; return render(); }
+      app.tab = el.dataset.tab; app.traffic = true; return render();
     case 'stance': setStance(g, side, app.sel.agent, el.dataset.stance); save(); return render();
     case 'why': { const a = g.agents[el.dataset.agent]; app.whyFor = a.id; app.sel = { city: a.city, agent: null }; app.pick = null; return render(); }
     case 'pick-agent': { const a = g.agents[el.dataset.agent]; app.sel = { city: a.city, agent: app.sel.agent === a.id ? null : a.id }; app.pick = null; if (app.nav) { app.nav.orders = 0; app.nav.roles = 0; } return render(); }

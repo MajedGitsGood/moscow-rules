@@ -164,6 +164,12 @@ export function showManualPage(page) {
   m.querySelectorAll('.man-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.page === page)));
   m.querySelectorAll('.man-page').forEach((p) => { p.hidden = p.dataset.page !== page; });
   document.querySelector('#modal')?.scrollTo({ top: 0 });
+  // On a phone the tabs scroll sideways: keep the open one in view.
+  const tab = m.querySelector(`.man-tab[data-page="${page}"]`), row = tab?.parentElement;
+  if (row && row.scrollWidth > row.clientWidth) {
+    const r = row.getBoundingClientRect(), t = tab.getBoundingClientRect();
+    row.scrollTo({ left: row.scrollLeft + t.left - r.left - (r.width - t.width) / 2 });
+  }
 }
 export function stepManual(dir) {
   const i = PAGES.findIndex(([k]) => k === document.querySelector('.manual')?.dataset.page);
