@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.1.0] — 2026-11-29
+
 ### Added
 - **Optional usage and error tracking**, the same setup as Hall of Mirrors: cookie-free GoatCounter
   counts (games started, finished by result, left, Claude going offline, JS errors) and Sentry crash
@@ -414,4 +416,5 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   interpretation and agent voices, per-session token budgets, owner bypass, offline fallbacks throughout.
 - Field Manual (in game) and `STRATEGY.md`; rule checks (`npm test`) and balance simulation (`npm run simulate`).
 
+[1.1.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.0.0
