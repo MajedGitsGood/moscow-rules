@@ -11,8 +11,8 @@
   'use strict';
 
   var CONFIG = {
-    // GoatCounter site code only, e.g. 'spymaster' -> https://spymaster.goatcounter.com
-    goatcounterCode: '',
+    // GoatCounter site code only, -> https://moscow-rules.goatcounter.com
+    goatcounterCode: 'moscow-rules',
     // Sentry loader key: the hex in <script src="https://js.sentry-cdn.com/THIS_KEY.min.js">
     sentryLoaderKey: '',
   };
