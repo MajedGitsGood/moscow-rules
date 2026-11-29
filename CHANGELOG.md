@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.2.2] — 2026-11-29
+
 ### Fixed
 - **Continue the operation works again** (and Leave and delete, and the guide's Back buttons). A style
   for the morning's fading tokens also switched off every outlined button.
@@ -443,6 +445,7 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   interpretation and agent voices, per-session token budgets, owner bypass, offline fallbacks throughout.
 - Field Manual (in game) and `STRATEGY.md`; rule checks (`npm test`) and balance simulation (`npm run simulate`).
 
+[1.2.2]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.2.2
 [1.2.1]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.2.1
 [1.2.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.2.0
 [1.1.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.1.0
