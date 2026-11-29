@@ -152,7 +152,10 @@ export function playMorning(root, { prev, inbox, week, view }) {
   stage.addEventListener('pointerdown', skip, { once: true, capture: true });
   addEventListener('keydown', skip, { once: true });
   document.addEventListener('visibilitychange', onHide);
-  const done = () => { removeEventListener('keydown', skip); document.removeEventListener('visibilitychange', onHide); ghosts.forEach((x) => x.remove()); };
+  // The stage and its lamp stay on screen between renders (main.js patches the stage), so a morning
+  // that ends, or is cut short by a re-render, puts the lamp back and drops its listeners.
+  const restLamp = () => { if (!lamp || !dark) return; const [x, y, r] = LAMP_REST; for (const g of [lamp, dark]) { g.setAttribute('cx', x); g.setAttribute('cy', y); } lamp.setAttribute('r', r); dark.setAttribute('r', 950); }; // as drawn in map.js
+  const done = () => { removeEventListener('keydown', skip); stage.removeEventListener('pointerdown', skip, { capture: true }); document.removeEventListener('visibilitychange', onHide); ghosts.forEach((x) => x.remove()); restLamp(); };
   const frame = (now) => {
     if (!box.isConnected) { done(); return; } // re-rendered: cut short
     const s = (now - start) / 1000;

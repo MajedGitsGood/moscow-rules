@@ -4,6 +4,21 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ---
 
+## 2026-11-29: Draw the map once; patch the tokens and panels on each tap
+**Decision:** On the map screens, render() keeps the stage on screen when its key (the cities and how
+the map is framed) hasn't changed, and swaps in only the tokens layer (#overlay) and the panels, built
+by playScreen({ lite: true }) without the map's fixed layers. Any other screen, or a new key, still
+rebuilds everything.
+**Why:** The user found the phone "too slow to be fun"; the delays they can't accept are in response to
+their own taps (waiting overnight is fine). Every tap rebuilt the ~750 KB map SVG, so the phone
+re-parsed and repainted it each time. A render now takes ~4 ms on a laptop instead of ~15 ms, before
+the paint saved.
+**Rejected:** *A UI framework or virtual DOM* (a build step and a rewrite, against the no-build rule).
+*Fine-grained patching of each panel* (more code for little more gain; the map was the cost).
+*Making Karla answer faster* (the user is happy to wait overnight).
+**Watch:** anything the morning animation changes on the map's fixed layers now persists between renders,
+so replay.js puts the lamp back when a morning ends or is cut short.
+
 ## 2026-11-29: Phones get their own layout: map on top, a bottom sheet below
 **Decision:** At 640px and below, the map sits under a one-row header at its natural shape, framed on the
 playing area (viewBox 60 60 780 580: every city in the pool plus room for tokens). The side panel

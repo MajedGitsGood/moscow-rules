@@ -204,7 +204,11 @@ function render() {
   if (app.sel?.city && app.sel.city !== app.stationCity) { app.tab = 'station'; app.traffic = true; }
   if (app.sel) app.stationCity = app.sel.city;
   const screens = { setup: playScreen, play: playScreen, handoff: handoffScreen, busy: busyScreen, debrief: debriefScreen };
-  root.innerHTML = lexHTML((screens[app.screen] || playScreen)());
+  // On the map screens, redraw only what changes (the tokens layer and the panels): the map itself is
+  // ~750 KB of SVG, and rebuilding it on every tap is what made phones feel slow.
+  const stage = (app.screen === 'play' || app.screen === 'setup') && root.querySelector(':scope > .stage');
+  if (stage && stage.dataset.key === stageKey()) patchStage(stage, lexHTML(playScreen({ lite: true })));
+  else root.innerHTML = lexHTML((screens[app.screen] || playScreen)());
   trackEnd();
   if (app.screen === 'play') {
     const v = viewFor(app.game, app.active);
@@ -283,17 +287,32 @@ function busyScreen() {
 }
 
 // ----- the play screen (setup and orders share the map) -----
-function playScreen() {
+// The fixed map depends only on the cities and on how it's framed (phones zoom in).
+const stageKey = () => `${app.game.cities.join()}|${isPhone() ? PHONE_VIEW : 'full'}`;
+// Swap a freshly rendered (lite) stage into the one on screen, keeping the map's fixed layers.
+function patchStage(old, html) {
+  const t = document.createElement('template');
+  t.innerHTML = html;
+  const neu = t.content.firstElementChild, map = old.querySelector(':scope > svg.map'), newMap = neu.querySelector(':scope > svg.map');
+  old.className = neu.className;
+  map.querySelector('#overlay').replaceWith(newMap.querySelector('#overlay'));
+  while (map.nextSibling) map.nextSibling.remove();
+  newMap.remove();
+  old.append(...neu.childNodes);
+}
+
+// lite: leave out the map's fixed layers (coastlines, shading, the lamp), for patching a stage already on screen.
+function playScreen({ lite = false } = {}) {
   const g = app.game, side = app.active;
   const setup = app.screen === 'setup';
   const v = setup ? setupView() : viewFor(g, side);
   const moveTargets = app.pick?.type === 'move' ? new Set(g.cities.filter((c) => c !== g.agents[app.pick.agentId].city)) : (setup && app.dragging ? new Set(g.cities) : null);
   const fresh = app.fresh && !setup; app.fresh = false;
   const replay = fresh && app.prevPos && app.replayed?.[side] !== g.week;
-  return `<div class="stage ${fresh ? 'fresh' : ''} ${replay ? 'replay' : ''} ${side} ${setup ? 'is-setup' : ''} ${app.pick ? 'picking' : ''} ${!setup && app.traffic ? 'traffic-open' : ''}">
-    <svg class="map" viewBox="${isPhone() ? PHONE_VIEW : `0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}`}" preserveAspectRatio="xMidYMid meet">${base(g)}
+  return `<div class="stage ${fresh ? 'fresh' : ''} ${replay ? 'replay' : ''} ${side} ${setup ? 'is-setup' : ''} ${app.pick ? 'picking' : ''} ${!setup && app.traffic ? 'traffic-open' : ''}" data-key="${stageKey()}">
+    <svg class="map" viewBox="${isPhone() ? PHONE_VIEW : `0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}`}" preserveAspectRatio="xMidYMid meet">${lite ? '' : base(g)}
       <g id="overlay">${mapOverlay({ view: v, selected: app.sel.city, orders: setup ? [] : app.queued[side], moveTargets, roleOf: roleInfo(side), trustOf: trustOf(side), numbers: null })}</g>
-      ${mapLight()}
+      ${lite ? '' : mapLight()}
     </svg>
     <div class="night"></div>
     ${hudTop(v, setup)}

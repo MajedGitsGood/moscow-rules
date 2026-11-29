@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed (speed)
+- **Taps respond much faster, especially on phones.** The map (about 750 KB of drawing) is now drawn
+  once per game; each tap only redraws the tokens and the panels. A redraw takes about a quarter of
+  the time it did, and the phone no longer repaints the whole map on every tap.
+
 ### Fixed
 - **The debrief can no longer hang.** A Claude call that stalls (a phone that locked mid-request, a
   dropped connection) now gives up after two minutes (30 seconds for report voices), and the game's own
