@@ -585,7 +585,8 @@ function debriefScreen() {
   if (app.game.outcome && !('recruited' in app.game.outcome.score.control)) { rescore(app.game); app.story = null; save(); }
   if (!app.story && !analyzing) {
     analyzing = true;
-    analyze(app.game).then((story) => { app.story = story; analyzing = false; save(); if (app.screen === 'debrief') render(); });
+    const mine = app; // the player may leave or start another game before this lands
+    analyze(app.game).then((story) => { analyzing = false; if (app !== mine) return; app.story = story; save(); if (app.screen === 'debrief') render(); });
   }
   if (!app.story) return analystsScreen();
   // The reveal plays once: a quiet win for Control, a dooming loss, or a neutral close (hot-seat, draws).

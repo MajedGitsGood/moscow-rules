@@ -10,6 +10,9 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   reports. Off until the site codes are filled in (docs/TELEMETRY.md); local play is never counted,
   Do Not Track is respected, and nothing about a game's content is sent.
 
+### Fixed
+- Leaving the debrief before its analysis finished could attach that analysis to the next game.
+
 ## [1.0.0] — 2026-11-28
 
 ### Added
