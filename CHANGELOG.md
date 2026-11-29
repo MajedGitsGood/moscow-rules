@@ -4,6 +4,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Changed
+- **"Your orders so far" shows where each order was given:** the agent's city beside their name, and
+  for a move the route ("Istanbul → London"). Games already under way get it too.
+
 ## [1.2.2] — 2026-11-29
 
 ### Fixed

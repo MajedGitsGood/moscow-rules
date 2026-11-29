@@ -246,7 +246,7 @@ export function resolveWeek(game) {
   if (!game.pending.control || !game.pending.karla) throw new Error('Both sides must submit orders.');
   const w = game.week;
   const all = [...game.pending.control, ...game.pending.karla].filter((o) => game.agents[o.agentId].alive);
-  game.orderLog.push(...all.map((o) => ({ week: w, ...o })));
+  game.orderLog.push(...all.map((o) => ({ week: w, from: game.agents[o.agentId].city, ...o }))); // from: where the order was given
   const of = (type) => all.filter((o) => o.type === type && game.agents[o.agentId].alive);
   const orderOf = {};
   for (const o of all) if (o.type !== 'lie') orderOf[o.agentId] = o;

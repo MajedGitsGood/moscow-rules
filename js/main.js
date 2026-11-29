@@ -542,9 +542,13 @@ function pastOrders(v) {
   const g = app.game, log = g.orderLog.filter((o) => o.side === v.side && o.week < v.week);
   if (!log.length) return '';
   const weeks = [...new Set(log.map((o) => o.week))].sort((a, b) => b - a);
+  // Where the order was given: logged since v1.2.3; for older saves, where the agent ended the week before
+  // (in week 1 that's only knowable if they didn't move).
+  const origin = (o, a) => o.from || (o.week > 1 ? a.history.find((h) => h.week === o.week - 1)?.city : o.type !== 'move' ? a.history.find((h) => h.week === 1)?.city : null);
   const row = (o) => {
-    const a = g.agents[o.agentId];
-    return `<div class="po-row">${portrait(a, { size: 26, mood: a.alive ? null : 'dead' })}<div><b>${esc(a.name)}</b> <span>${ORDER_ICON[o.type] || ''}${esc(describeOrder(o, g))}</span>${o.why ? `<i>${esc(o.why)}</i>` : ''}</div></div>`;
+    const a = g.agents[o.agentId], from = origin(o, a);
+    const where = from ? `<em class="po-city">${o.type === 'move' ? `${esc(from)} → ${esc(o.city)}` : esc(from)}</em>` : '';
+    return `<div class="po-row">${portrait(a, { size: 26, mood: a.alive ? null : 'dead' })}<div><b>${esc(a.name)}</b>${where}<span>${ORDER_ICON[o.type] || ''}${esc(describeOrder(o, g))}</span>${o.why ? `<i>${esc(o.why)}</i>` : ''}</div></div>`;
   };
   return `<details class="past-orders"><summary>Your orders so far</summary>${weeks.map((w) => `<div class="po-week"><h4>Week ${w}</h4>${log.filter((o) => o.week === w).map(row).join('')}</div>`).join('')}</details>`;
 }
