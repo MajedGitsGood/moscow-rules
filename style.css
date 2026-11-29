@@ -1006,7 +1006,7 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
 .replay-btn { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; opacity: .7; }
 .replay-btn:hover { opacity: 1; }
 .replay-btn .ico { width: 17px; height: 17px; }
-.ghost { pointer-events: none; }
+.token.ghost { pointer-events: none; }
 .ghost-burst { fill: none; stroke: #e0563f; stroke-width: 3; transform-box: fill-box; transform-origin: center; opacity: 0; }
 .unveil { fill: none; stroke-width: 3.5; opacity: 0; pointer-events: none; }
 .unveil.u-turned { stroke: #b07cff; filter: drop-shadow(0 0 5px #b07cff); }

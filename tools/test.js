@@ -1,6 +1,6 @@
 // v2 rule checks.   node tools/test.js
 import { newGame, submitOrders, resolveWeek, viewFor, executeAgent, surrender, legalOrders, setStance, validateOrders } from '../js/engine.js';
-import { factsCheck, withoutSignoff } from '../js/voices.js';
+import { factsCheck, withoutSignoff, introducesSender, shownText } from '../js/voices.js';
 import { tradecraft, efficiency } from '../js/analysis.js';
 import { loyaltyRecord } from '../js/controllers/claude.js';
 
@@ -48,6 +48,14 @@ const inbox = (g, side) => viewFor(g, side).inbox.map((m) => m.text).join(' | ')
   ok(withoutSignoff(g, m, `Vasko keeps regular hours. ${a.first} ${a.name}, Ferret, Lisbon.`) === 'Vasko keeps regular hours.', 'a voiced report loses its sign-off');
   ok(withoutSignoff(g, m, `${a.name} has been asking about Vasko.`) === `${a.name} has been asking about Vasko.`, 'a real sentence about the sender stays');
   ok(withoutSignoff(g, m, `${a.name} reporting from Lisbon. Vasko met someone off the night train.`) === 'Vasko met someone off the night train.', 'a voiced report loses an opening that only names its sender');
+}
+{ const { g, get } = setup();
+  const ts = get('control', 'talentspotter'), m = { from: ts.id, text: 'Vasko took the night train.' };
+  ok(introducesSender(g, m, `This is ${ts.first} ${ts.name}, your recruiter. Vasko took the night train.`), 'a rewrite that introduces its sender by name and plain role is caught');
+  ok(introducesSender(g, m, 'As your Talent-spotter here, I saw Vasko take the night train.'), 'a rewrite naming the sender\'s le Carré role is caught');
+  ok(!introducesSender(g, m, 'Vasko was on the night train again.'), 'a rewrite that leaves the sender out passes');
+  ok(shownText(g, { ...m, voiced: `Your recruiter in the field again: Vasko took the night train.` }) === m.text, 'a saved self-introducing rewrite shows the plain report');
+  ok(shownText(g, { ...m, voiced: 'Vasko was on the night train again.' }) === 'Vasko was on the night train again.', 'a clean saved rewrite still shows');
 }
 { const { g, get } = setup({ control: { scalphunter: 'A', talentspotter: 'B' }, karla: { lamplighter: 'A' } });
   const sh = get('control', 'scalphunter'), ts = get('control', 'talentspotter'), ll = get('karla', 'lamplighter');

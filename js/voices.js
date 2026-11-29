@@ -2,7 +2,7 @@
 // engine already reported; factsCheck makes sure no rewrite adds, drops or changes a fact.
 import { callClaude, LLMUnavailable } from './llm.js';
 import { VOICE, VOICE_PLAIN } from './prompts.js';
-import { lexMode } from './lexicon.js';
+import { lexMode, TERMS } from './lexicon.js';
 import { ARCHETYPES } from './world.js';
 
 // Guard against invented intelligence. Text Claude writes for an agent may only mention the cities
@@ -53,6 +53,29 @@ export function withoutSignoff(game, m, text) {
   return out ? out[0].toUpperCase() + out.slice(1) : text;
 }
 
+// Does a rewrite still introduce its own sender ("This is Ashby, your recruiter...") after the sign-off is
+// stripped? The card already shows the name and role, so naming either when the report itself doesn't is
+// noise. Checks the role in both vocabularies (Talent-spotter on the inside, Recruiter on screen).
+export function introducesSender(game, m, text) {
+  const a = m?.from && game.agents[m.from];
+  if (!a || !text) return false;
+  const esc = (x) => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const label = ARCHETYPES[a.archetype]?.label || '';
+  const roles = [label, ...TERMS.filter(([from]) => from.toLowerCase() === label.toLowerCase()).map(([, to]) => to)].filter(Boolean);
+  const named = (t, w, f) => new RegExp(`\\b${esc(w)}\\b`, f).test(t);
+  const role = (t, w) => new RegExp(`\\b${esc(w).replace('-', '.?')}`, 'i').test(t); // "recruiter", "recruiters"
+  return [a.name, a.first].some((w) => named(text, w, '') && !named(m.text, w, ''))
+    || roles.some((w) => role(text, w) && !role(m.text, w));
+}
+
+// What a report card shows: the voiced text without any sign-off, or the plain report if the voice still
+// introduces its sender (covers reports saved before this check too).
+export function shownText(game, m) {
+  if (!m.voiced) return m.text;
+  const v = withoutSignoff(game, m, m.voiced);
+  return introducesSender(game, m, v) ? m.text : v;
+}
+
 // Rewrites this week's incoming messages for one side in character. Stores msg.voiced; the
 // template msg.text stays the source of truth.
 export async function voiceMorning(game, side) {
@@ -75,6 +98,7 @@ export async function voiceMorning(game, side) {
       const m = fresh.find((x) => x.id === v.id);
       if (!m) continue;
       v.text = withoutSignoff(game, m, v.text);
+      if (introducesSender(game, m, v.text)) { console.warn('voice rewrite dropped (introduces its sender):', v.text); continue; }
       const extra = senderOf(m).facts;
       // Nothing new beyond the report and its sender; and every fact in the report survives (the sender's
       // own details count on both sides, since the reader already knows them).

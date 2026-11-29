@@ -4,6 +4,13 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- **Continue the operation works again** (and Leave and delete, and the guide's Back buttons). A style
+  for the morning's fading tokens also switched off every outlined button.
+- An agent's report no longer introduces its sender ("This is Ashby, your recruiter..."): if a voiced
+  report names its sender or their role when the report itself doesn't, the plain report shows
+  instead, in saved games too.
+
 ## [1.2.1] — 2026-11-29
 
 ### Changed (phones)
