@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.3.0] — 2026-11-30
+
 ### Changed (speed)
 - **Taps respond much faster, especially on phones.** The map (about 750 KB of drawing) is now drawn
   once per game, on its own layer; each tap only redraws the tokens and the panels, and the map is
@@ -469,3 +471,4 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 [1.2.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.2.0
 [1.1.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.0.0
+[1.3.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.3.0
