@@ -1067,9 +1067,11 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
   .who > div:not(.tally) { display: none; }
   .crest { width: 28px; height: 28px; font-size: 14px; }
   .tally { gap: 8px; padding-left: 8px; font-size: 15px; }
-  .tally small { display: none; }
+  .tally small { display: inline; font: 500 11px var(--ui); color: var(--text-dim); letter-spacing: 0; }
+  .tally span { gap: 3px; }
   .who { flex: none; }
-  .week { flex: 1; min-width: 0 !important; gap: 2px !important; }
+  .week { flex: 0 1 auto; min-width: 0 !important; gap: 2px !important; padding: 3px 12px !important; }
+  .hud-top .tools { margin-left: auto; }
   .week b { font-size: 13px; white-space: nowrap; letter-spacing: .1em; }
   .pips { gap: 6px; } .pips i { width: 9px; height: 9px; } .pips small { display: none; }
   .week:has(.replay-btn) { padding-right: 34px !important; }
@@ -1149,10 +1151,13 @@ kbd { font-family: var(--ui); font-size: 9.5px; line-height: 1; padding: 2px 4px
   .modal-card { padding: 16px 14px; }
 }
 
-/* Phones: nothing on the map animates forever (city lamps, sea glints, the lamp's flicker, the selected
-   city's turning ring, marching move arrows), so the phone isn't repainting between taps. */
+/* Phones: nothing animates forever while you play (city lamps, sea glints, the desk lamp's flicker and
+   its blend, rings, pulses, glows, the title's smoke), so the phone is never repainting between taps.
+   Only the waiting screens keep their "still working" motion. The morning lamp doesn't swing (replay.js). */
 @media (max-width: 640px) {
-  .glint, .lamp, .lamp-glow, .city.selected .halo, .move-arc { animation: none !important; }
+  .glint, .lamp, .lamp-glow, .city .halo, .move-arc, .agent-card.targetable, .cp-row.targetable, .spymaster .smoke path { animation: none !important; }
   .lamp { opacity: .85; }
   .move-arc { filter: none; }
+  .lamp-glow rect:first-child { display: none; } /* the soft-light blend */
+  .agent-card.targetable, .cp-row.targetable { box-shadow: 0 0 0 2px rgba(207,66,52,.35); }
 }

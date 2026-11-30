@@ -139,7 +139,9 @@ export function playMorning(root, { prev, inbox, week, view }) {
   }
 
   // The lamp (map.js mapLight) and the slips.
-  const lamp = stage.querySelector('#desklamp'), dark = stage.querySelector('#deskdark');
+  // On phones the lamp stays put: moving it repaints the whole map every frame.
+  const still = matchMedia('(max-width: 640px)').matches;
+  const lamp = still ? null : stage.querySelector('#desklamp'), dark = still ? null : stage.querySelector('#deskdark');
   const box = document.createElement('div');
   box.className = 'wires';
   box.innerHTML = wires.map(() => '<div class="slip"></div>').join('');

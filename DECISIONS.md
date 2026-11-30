@@ -6,9 +6,11 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ## 2026-11-30: The map is three layers, and nothing on it animates forever on phones
 **Decision:** The map is three stacked SVGs: the fixed chart (its own composited layer, painted once),
-the tokens (the only layer a tap replaces) and the desk light (clicks pass through it). On phones the
-endless animations inside the map are switched off: each occupied city's lamp, the sea glints, the
-lamp's flicker, the selected city's turning ring and the marching move arrows.
+the tokens (the only layer a tap replaces) and the desk light (clicks pass through it). On phones no
+animation runs constantly while you play: each occupied city's lamp, the sea glints, the lamp's flicker
+and soft-light blend, rings, pulses, glows and the title's smoke are off, and the morning lamp doesn't
+swing (its gradient lives in the chart, so moving it repaints the map every frame). Only the waiting
+screens keep their motion, as a sign the game is still working.
 **Why:** Drawing the map once wasn't enough; the user still felt a lag on every tap and wants "next to
 none". The tokens and the chart shared one SVG, so any change, and every frame of those animations,
 repainted the whole chart with its paper-grain filter and coast-line mask. The phone was busy painting
