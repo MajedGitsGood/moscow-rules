@@ -4,6 +4,27 @@ Why-this-not-that for this project, newest first. Companion to [CHANGELOG.md](CH
 
 ---
 
+## 2026-11-30: The map is three layers, and nothing on it animates forever on phones
+**Decision:** The map is three stacked SVGs: the fixed chart (its own composited layer, painted once),
+the tokens (the only layer a tap replaces) and the desk light (clicks pass through it). On phones the
+endless animations inside the map are switched off: each occupied city's lamp, the sea glints, the
+lamp's flicker, the selected city's turning ring and the marching move arrows.
+**Why:** Drawing the map once wasn't enough; the user still felt a lag on every tap and wants "next to
+none". The tokens and the chart shared one SVG, so any change, and every frame of those animations,
+repainted the whole chart with its paper-grain filter and coast-line mask. The phone was busy painting
+all the time and taps waited behind it.
+**Rejected:** *Turning the chart into a picture (canvas or image)* (the territories are tappable and
+tinted, so they would need a second hit-testing system). *Dropping the animations everywhere* (a
+desktop has the power to spare, and they are part of the desk's feel).
+
+## 2026-11-30: Phones get one menu button instead of four tools
+**Decision:** At phone width the top bar's tools (reports, guide, surrender, leave) collapse into one
+menu button that opens How to play, Surrender and Abandon game. The reports toggle goes, since the
+bottom sheet's own tabs and grip already open and fold it. Desktop is unchanged.
+**Why:** The user found the phone's top bar too cluttered.
+**Rejected:** *Moving the tools into the bottom sheet* (they'd be hidden when the sheet is folded, and
+surrender/abandon don't belong next to the reports).
+
 ## 2026-11-29: Draw the map once; patch the tokens and panels on each tap
 **Decision:** On the map screens, render() keeps the stage on screen when its key (the cities and how
 the map is framed) hasn't changed, and swaps in only the tokens layer (#overlay) and the panels, built

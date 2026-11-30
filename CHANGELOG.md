@@ -6,8 +6,10 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ### Changed (speed)
 - **Taps respond much faster, especially on phones.** The map (about 750 KB of drawing) is now drawn
-  once per game; each tap only redraws the tokens and the panels. A redraw takes about a quarter of
-  the time it did, and the phone no longer repaints the whole map on every tap.
+  once per game, on its own layer; each tap only redraws the tokens and the panels, and the map is
+  never repainted. On phones nothing on the map animates forever any more (the city lamps, the sea
+  glints, the selected city's turning ring, the marching move arrows), so the phone isn't busy
+  repainting between taps.
 
 ### Fixed
 - **The debrief can no longer hang.** A Claude call that stalls (a phone that locked mid-request, a
@@ -15,6 +17,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
   write-up, pros and cons included, shows instead. Karla's week falls back to the bot the same way.
 
 ### Changed
+- **Phones: one menu button** in the top bar instead of four small tools. It opens How to play,
+  Surrender and Abandon game.
 - **"Your orders so far" shows where each order was given:** the agent's city beside their name, and
   for a move the route ("Istanbul → London"). Games already under way get it too.
 

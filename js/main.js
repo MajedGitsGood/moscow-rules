@@ -289,16 +289,18 @@ function busyScreen() {
 // ----- the play screen (setup and orders share the map) -----
 // The fixed map depends only on the cities and on how it's framed (phones zoom in).
 const stageKey = () => `${app.game.cities.join()}|${isPhone() ? PHONE_VIEW : 'full'}`;
-// Swap a freshly rendered (lite) stage into the one on screen, keeping the map's fixed layers.
+// Swap a freshly rendered (lite) stage into the one on screen. The map is three stacked layers: the
+// fixed chart (.map-base), the tokens (.map-top) and the desk light (.map-light). Only the tokens layer
+// and what comes after the light (the panels) are replaced, so the costly chart is never repainted.
 function patchStage(old, html) {
   const t = document.createElement('template');
   t.innerHTML = html;
-  const neu = t.content.firstElementChild, map = old.querySelector(':scope > svg.map'), newMap = neu.querySelector(':scope > svg.map');
+  const neu = t.content.firstElementChild;
   old.className = neu.className;
-  map.querySelector('#overlay').replaceWith(newMap.querySelector('#overlay'));
-  while (map.nextSibling) map.nextSibling.remove();
-  newMap.remove();
-  old.append(...neu.childNodes);
+  old.querySelector(':scope > .map-top').replaceWith(neu.querySelector(':scope > .map-top'));
+  const light = old.querySelector(':scope > .map-light'), newLight = neu.querySelector(':scope > .map-light');
+  while (light.nextSibling) light.nextSibling.remove();
+  while (newLight.nextSibling) old.append(newLight.nextSibling);
 }
 
 // lite: leave out the map's fixed layers (coastlines, shading, the lamp), for patching a stage already on screen.
@@ -309,11 +311,11 @@ function playScreen({ lite = false } = {}) {
   const moveTargets = app.pick?.type === 'move' ? new Set(g.cities.filter((c) => c !== g.agents[app.pick.agentId].city)) : (setup && app.dragging ? new Set(g.cities) : null);
   const fresh = app.fresh && !setup; app.fresh = false;
   const replay = fresh && app.prevPos && app.replayed?.[side] !== g.week;
+  const vb = isPhone() ? PHONE_VIEW : `0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}`;
   return `<div class="stage ${fresh ? 'fresh' : ''} ${replay ? 'replay' : ''} ${side} ${setup ? 'is-setup' : ''} ${app.pick ? 'picking' : ''} ${!setup && app.traffic ? 'traffic-open' : ''}" data-key="${stageKey()}">
-    <svg class="map" viewBox="${isPhone() ? PHONE_VIEW : `0 0 ${MAP_SIZE.W} ${MAP_SIZE.H}`}" preserveAspectRatio="xMidYMid meet">${lite ? '' : base(g)}
-      <g id="overlay">${mapOverlay({ view: v, selected: app.sel.city, orders: setup ? [] : app.queued[side], moveTargets, roleOf: roleInfo(side), trustOf: trustOf(side), numbers: null })}</g>
-      ${lite ? '' : mapLight()}
-    </svg>
+    <svg class="map map-base" viewBox="${vb}" preserveAspectRatio="xMidYMid meet">${lite ? '' : base(g)}</svg>
+    <svg class="map map-top" viewBox="${vb}" preserveAspectRatio="xMidYMid meet"><g id="overlay">${mapOverlay({ view: v, selected: app.sel.city, orders: setup ? [] : app.queued[side], moveTargets, roleOf: roleInfo(side), trustOf: trustOf(side), numbers: null })}</g></svg>
+    <svg class="map map-light" viewBox="${vb}" preserveAspectRatio="xMidYMid meet" aria-hidden="true">${lite ? '' : mapLight()}</svg>
     <div class="night"></div>
     ${hudTop(v, setup)}
     ${setup ? setupTray(v) : ''}
@@ -350,6 +352,12 @@ function hudTop(v, setup) {
       ${isHuman(side) && !setup ? `<button class="icon-btn surrender-btn" data-act="surrender" title="Surrender (the other side wins)">${UI_ICON.flag}</button>` : ''}
       <button class="icon-btn" data-act="quit" title="Leave game (deletes it)">${UI_ICON.door}</button>
       <span class="llm ${st.llm ? 'on' : ''}" title="${esc(st.reason || 'Claude is on')}"></span>
+      <button class="icon-btn menu-btn ${app.menu ? 'on' : ''}" data-act="menu" title="Menu" aria-expanded="${!!app.menu}">${UI_ICON.menu}</button>
+      ${app.menu ? `<div class="hud-menu" role="menu">
+        <button role="menuitem" data-act="manual">${UI_ICON.book}<span>Field Manual</span></button>
+        ${isHuman(side) && !setup ? `<button role="menuitem" class="danger" data-act="surrender">${UI_ICON.flag}<span>Surrender</span></button>` : ''}
+        <button role="menuitem" class="danger" data-act="quit">${UI_ICON.door}<span>Abandon game</span></button>
+      </div>` : ''}
     </div>
   </header>`;
 }
@@ -680,11 +688,12 @@ function onAct(el, ev) {
     case 'pref': { prefs[el.dataset.key] = el.dataset.val; try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch {} return render(); }
     case 'new': return startNew(prefs.players === '2' ? 'hotseat' : 'claude', Number(prefs.size)); // Claude, or the bot when Claude can't be reached
     case 'continue': app = load(); if (llmStatus().llm) app.karlaDown = null; /* Claude is reachable again: drop last week's "offline" label */ app.tab = 'traffic'; app.stationCity = null; if (app.sel) app.sel = { city: null, agent: null }; if (app.screen === 'busy') { app.game.pending = { control: null, karla: null }; app.screen = app.game.phase === 'setup' ? 'setup' : 'play'; app.active = 'control'; } render(); prefetchKarla(); return;
-    case 'manual': openModal(manualHTML()); return showManualPage(document.querySelector('.manual')?.dataset.page);
+    case 'menu': app.menu = !app.menu; return render();
+    case 'manual': if (app?.menu) { app.menu = false; render(); } openModal(manualHTML()); return showManualPage(document.querySelector('.manual')?.dataset.page);
     case 'man-tab': return showManualPage(el.dataset.page);
-    case 'quit': openModal(`<div class="confirm leave">${UI_ICON.door}<h2>Leave this game?</h2><p>It's deleted. No winner, no debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Keep playing</button><button class="btn ghost" data-act="quit-ok">Leave and delete</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
+    case 'quit': if (app.menu) { app.menu = false; render(); } openModal(`<div class="confirm leave">${UI_ICON.door}<h2>Leave this game?</h2><p>It's deleted. No winner, no debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Keep playing</button><button class="btn ghost" data-act="quit-ok">Leave and delete</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'quit-ok': track(`game-left-${app.mode}`, { week: app.game.week }); clearSave(); app = null; closeModal(); return render();
-    case 'surrender': openModal(`<div class="confirm give-up">${UI_ICON.flag}<h2>Surrender to ${SIDE_LABEL[other(side)]}?</h2><p>${SIDE_LABEL[other(side)]} wins now. It counts as a loss, and you go to the debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Fight on</button><button class="btn red" data-act="surrender-ok">Surrender</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
+    case 'surrender': if (app.menu) { app.menu = false; render(); } openModal(`<div class="confirm give-up">${UI_ICON.flag}<h2>Surrender to ${SIDE_LABEL[other(side)]}?</h2><p>${SIDE_LABEL[other(side)]} wins now. It counts as a loss, and you go to the debrief.</p><div class="confirm-btns"><button class="btn gold" data-act="close-modal" autofocus>Fight on</button><button class="btn red" data-act="surrender-ok">Surrender</button></div></div>`); $('#modal-card [autofocus]')?.focus(); return;
     case 'surrender-ok': surrender(g, side); closeModal(); app.screen = 'debrief'; save(); return render();
     case 'close-modal': return closeModal();
     case 'journal': return openModal(journalHTML(g));
@@ -800,6 +809,11 @@ document.addEventListener('click', (ev) => {
   // Clicking anywhere outside the "why" bubble closes it (what was typed is already kept).
   if (app?.whyFor && !ev.target.closest('.why-ask, [data-act="why"]')) {
     app.whyFor = null;
+    if (!ev.target.closest('[data-act], .token, .city, .cell')) return render();
+  }
+  // The phone menu closes on any click outside it; a click on something else still does its thing.
+  if (app?.menu && !ev.target.closest('.hud-menu, [data-act="menu"]')) {
+    app.menu = false;
     if (!ev.target.closest('[data-act], .token, .city, .cell')) return render();
   }
   const el = ev.target.closest('[data-act]');

@@ -184,7 +184,8 @@ export function tintCells(root, view) {
     const c = el.dataset.city;
     const us = view.own.filter((a) => a.alive && a.city === c).length;
     const them = view.enemies.filter((a) => a.alive && a.city === c).length;
-    el.dataset.hold = us > them ? 'us' : them > us ? 'them' : (us ? 'split' : 'none');
+    const hold = us > them ? 'us' : them > us ? 'them' : (us ? 'split' : 'none');
+    if (el.dataset.hold !== hold) el.dataset.hold = hold; // untouched cells keep the chart from repainting
   }
 }
 
