@@ -4,6 +4,11 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+### Fixed
+- **"The night passes" now types out in full.** It used to be cut off halfway, because the screen moved
+  on after half a second while the typing took 1.6. Each waiting line now types at a steady pace, the
+  game waits for it to finish, and the line shrinks to fit a narrow phone instead of running off the edge.
+
 ## [1.3.0] — 2026-11-30
 
 ### Changed (speed)

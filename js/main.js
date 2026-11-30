@@ -167,7 +167,7 @@ async function runWeek() {
     submitOrders(g, opp, r.orders.filter((o) => g.agents[o.agentId].alive));
   }
   busy('The night passes');
-  await new Promise((res) => setTimeout(res, 500));
+  await new Promise((res) => setTimeout(res, typingMs('The night passes') + 500)); // let it finish typing, then hold a beat
   app.prevPos = Object.fromEntries(Object.values(g.agents).map((a) => [a.id, a.city])); // for the morning replay
   resolveWeek(g);
   if (g.phase === 'over') { app.screen = 'debrief'; save(); render(); return; }
@@ -282,8 +282,12 @@ function handoffScreen() {
     <p>${setup ? 'Place your networks.' : `Week ${app.game.week}. The traffic is waiting.`} Make sure the other player isn't looking.</p>
     <button class="btn gold" data-act="take">I am ${SIDE_LABEL[side]}</button></div></div>`;
 }
+// The teleprinter types at a steady pace, one character every TYPE_MS, sized to fit the screen.
+const TYPE_MS = 45;
+const typingMs = (text) => lex(text || '').length * TYPE_MS;
 function busyScreen() {
-  return `<div class="busy"><div class="teleprinter"><span>${esc(app.busyText || '')}</span><i></i></div></div>`;
+  const n = Math.max(1, lex(app.busyText || '').length);
+  return `<div class="busy"><div class="teleprinter" style="--n:${n}; --ms:${n * TYPE_MS}ms"><span>${esc(app.busyText || '')}</span><i></i></div></div>`;
 }
 
 // ----- the play screen (setup and orders share the map) -----

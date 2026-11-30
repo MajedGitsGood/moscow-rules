@@ -80,8 +80,10 @@ h1, h2, h3 { margin: 0; font-weight: 700; }
 .handoff h1 { font-family: var(--serif); font-size: clamp(30px, 5vw, 52px); letter-spacing: .08em; margin: 8px 0; }
 .handoff p { color: var(--text-dim); max-width: 36ch; }
 .busy { height: 100%; display: grid; place-items: center; background: #06090c; }
-.teleprinter { font-family: var(--type); font-size: 20px; color: var(--gold-hi); letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
-.teleprinter span { overflow: hidden; white-space: nowrap; border-right: 0; animation: type 1.6s steps(40) both; max-width: 40ch; }
+/* --n characters typed over --ms (main.js busyScreen); a Courier character is about .6em wide plus the
+   .06em spacing, so the font shrinks until the whole line fits a narrow screen. */
+.teleprinter { font-family: var(--type); font-size: min(20px, calc(86vw / (var(--n, 30) * .66))); color: var(--gold-hi); letter-spacing: .06em; display: flex; align-items: center; gap: 6px; }
+.teleprinter span { overflow: hidden; white-space: nowrap; border-right: 0; animation: type var(--ms, 1.6s) steps(var(--n, 40)) both; max-width: calc(var(--n, 40) * .7em); }
 .teleprinter i { width: 11px; height: 22px; background: var(--gold-hi); animation: blink 1s steps(2) infinite; }
 @keyframes type { from { max-width: 0; } }
 @keyframes blink { 50% { opacity: 0; } }
