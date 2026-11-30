@@ -4,6 +4,8 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.3.1] — 2026-11-30
+
 ### Fixed
 - **"The night passes" now types out in full.** It used to be cut off halfway, because the screen moved
   on after half a second while the typing took 1.6. Each waiting line now types at a steady pace, the
@@ -477,3 +479,4 @@ All notable changes to this project. Format: [Keep a Changelog](https://keepacha
 [1.1.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.1.0
 [1.0.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.0.0
 [1.3.0]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.3.0
+[1.3.1]: https://github.com/MajedGitsGood/moscow-rules/releases/tag/v1.3.1
